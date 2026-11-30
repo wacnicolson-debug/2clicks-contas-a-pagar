@@ -179,7 +179,7 @@ export async function POST(
   } else {
     createdIds = [];
     for (const [index, installment] of installments.entries()) {
-      // Vencimento em domingo/feriado passa pro próximo dia útil — só conta a
+      // Vencimento em fim de semana/feriado passa pro próximo dia útil — só conta a
       // pagar de nota/boleto (extrato e relação de pagamentos já são datas em
       // que o dinheiro de fato saiu, não se mexe).
       const rawDueDate = installment.dueDate ?? body.manualDueDates![index];
@@ -323,7 +323,7 @@ async function resolveOtherPendingPagesForSupplier(
     const createdIds: string[] = existingForPage.length > 0 ? existingForPage.map((t) => t.id) : [];
     if (existingForPage.length === 0) {
       for (const [index, installment] of extraction.installments.entries()) {
-        // Domingo/feriado passa pro próximo dia útil (só nota a pagar).
+        // Fim de semana/feriado passa pro próximo dia útil (só nota a pagar).
         const adjusted =
           kindKey === "PAYABLE" && page.document.kind === "INVOICES" && pageStatus !== "PAGO"
             ? adjustDueDate(installment.dueDate!)

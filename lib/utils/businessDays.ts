@@ -1,6 +1,5 @@
-// Vencimento em domingo ou feriado passa pro próximo dia que não seja nenhum
-// dos dois (domingo -> segunda). Sábado NÃO é pulado: a empresa paga no sábado
-// (a semana da planilha vai de sábado a sexta). Só vale pra contas a pagar.
+// Vencimento em sábado, domingo ou feriado passa pro próximo dia útil (fim de
+// semana -> segunda). Só vale pra contas a pagar.
 //
 // Feriados: nacionais fixos, Carnaval (segunda e terça), Sexta-feira Santa e
 // Corpus Christi (dias sem expediente bancário) e 31/12 (também sem expediente
@@ -64,7 +63,7 @@ export function brazilianHolidays(year: number): Map<string, string> {
   return holidays;
 }
 
-function reasonIfNonBusiness(iso: string, skipSaturday = false): string | null {
+function reasonIfNonBusiness(iso: string): string | null {
   const match = ISO.exec(iso);
   if (!match) return null;
   const date = new Date(`${iso}T00:00:00Z`);
@@ -72,14 +71,14 @@ function reasonIfNonBusiness(iso: string, skipSaturday = false): string | null {
   const holiday = brazilianHolidays(Number(match[1])).get(iso);
   if (holiday) return holiday === "sem expediente bancário" ? holiday : `feriado: ${holiday}`;
   if (date.getUTCDay() === 0) return "domingo";
-  if (skipSaturday && date.getUTCDay() === 6) return "sábado";
+  if (date.getUTCDay() === 6) return "sábado";
   return null;
 }
 
 /**
- * Se `iso` (AAAA-MM-DD) cai em domingo ou feriado, devolve o próximo dia que
- * não seja nenhum dos dois, e uma nota com o vencimento original (pra conferir
- * com o papel). Data fora do formato volta como veio, sem nota.
+ * Se `iso` (AAAA-MM-DD) cai em sábado, domingo ou feriado, devolve o próximo dia
+ * útil, e uma nota com o vencimento original (pra conferir com o papel). Data
+ * fora do formato volta como veio, sem nota.
  */
 export function adjustDueDate(iso: string): { date: string; note: string | null } {
   const reason = reasonIfNonBusiness(iso);
@@ -94,23 +93,8 @@ export function adjustDueDate(iso: string): { date: string; note: string | null 
   return { date: toIso(current), note: `Venc. original ${d}/${m}/${y} (${reason})` };
 }
 
-/**
- * Data de um pagamento da "Relação de Pagamentos": sábado, domingo e feriado
- * passam pro próximo dia útil (um pix pago no sábado vai pra segunda). Diferente
- * do vencimento de nota (adjustDueDate), aqui o sábado TAMBÉM é pulado.
- */
-export function adjustPaymentDate(iso: string): { date: string; note: string | null } {
-  const reason = reasonIfNonBusiness(iso, true);
-  if (!reason) return { date: iso, note: null };
-
-  let current = new Date(`${iso}T00:00:00Z`);
-  for (let i = 0; i < 10; i++) {
-    current = addDays(current, 1);
-    if (!reasonIfNonBusiness(toIso(current), true)) break;
-  }
-  const [y, m, d] = iso.split("-");
-  return { date: toIso(current), note: `Venc. original ${d}/${m}/${y} (${reason})` };
-}
+/** Data de um pagamento da "Relação de Pagamentos": mesma regra do vencimento. */
+export const adjustPaymentDate = adjustDueDate;
 
 const NOTE_PATTERN = /Venc\. original \d{2}\/\d{2}\/\d{4} \([^)]*\)/;
 

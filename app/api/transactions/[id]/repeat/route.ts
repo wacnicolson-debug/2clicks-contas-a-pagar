@@ -49,7 +49,7 @@ export async function POST(
   // DEPOIS, item por item: se uma falhar (ex: conexão com o Google caída),
   // as outras continuam tentando — sem isso, 1 falha no meio abortava o loop
   // inteiro e só os meses já sincronizados ficavam criados, sem aviso claro.
-  // Cada cópia que cair em domingo/feriado passa pro próximo dia útil (só
+  // Cada cópia que cair em fim de semana/feriado passa pro próximo dia útil (só
   // conta a pagar). A observação da cópia não herda a nota de ajuste do
   // original — ela vale pra aquela data, não pras outras.
   const baseDescription = stripAdjustNote(original.description);

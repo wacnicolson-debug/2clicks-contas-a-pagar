@@ -119,7 +119,7 @@ export const processDocument = inngest.createFunction(
               : null;
         const directionConflict = !!(documentKind && supplier.kind && documentKind !== supplier.kind);
 
-        // Vencimento em domingo/feriado passa pro próximo dia útil (só conta a
+        // Vencimento em fim de semana/feriado passa pro próximo dia útil (só conta a
         // pagar). Aplicado aqui, antes de comparar com o que já foi lançado e de
         // criar, pra tudo usar a MESMA data — senão reenviar a mesma nota
         // duplicava (a data lida não bateria com a data já ajustada).

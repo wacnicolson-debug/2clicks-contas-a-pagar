@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  // Vencimento em domingo/feriado passa pro próximo dia útil (só conta a pagar).
+  // Vencimento em fim de semana/feriado passa pro próximo dia útil (só conta a pagar).
   // Já pago mantém a data real (ex: PIX feito num domingo).
   const adjusted =
     body.kind === "CLIENTE" || body.paymentStatus === "PAGO"
