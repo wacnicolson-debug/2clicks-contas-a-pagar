@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { UPLOAD_OBSERVATIONS } from "@/lib/utils/uploadObservation";
 
 type Status = "idle" | "camera" | "uploading" | "error";
 type FlashMode = "auto" | "on" | "off";
@@ -50,6 +51,8 @@ export default function CapturarPage() {
   const [shooting, setShooting] = useState(false); // tirando a foto agora (lanterna + captura), antes de liberar o botão de novo
   const [shots, setShots] = useState<Shot[]>([]);
   const shotId = useRef(0);
+  // Observação aplicada aos lançamentos das fotos tiradas daqui pra frente (MRC / Santa Luzia; nenhuma = GLM).
+  const [observation, setObservation] = useState("");
 
   function chooseFlash(mode: FlashMode) {
     setFlashMode(mode);
@@ -73,6 +76,7 @@ export default function CapturarPage() {
 
     const formData = new FormData();
     formData.append("file", file);
+    if (observation) formData.append("observation", observation);
 
     try {
       const res = await fetch("/api/documents/upload", {
@@ -97,6 +101,7 @@ export default function CapturarPage() {
     setShots((prev) => [...prev, { id, status: "uploading" }]);
     const formData = new FormData();
     formData.append("file", file);
+    if (observation) formData.append("observation", observation);
     try {
       const res = await fetch("/api/documents/upload", { method: "POST", body: formData });
       const body = await res.json().catch(() => ({}));
@@ -281,6 +286,31 @@ export default function CapturarPage() {
             ? "Flash automático"
             : "Flash automático: acende a lanterna só se estiver escuro";
 
+  const companyPicker = (
+    <fieldset disabled={status === "uploading"} className="mb-3 text-left">
+      <legend className="text-sm font-medium mb-1">Empresa da foto</legend>
+      <div className="flex gap-2">
+        {UPLOAD_OBSERVATIONS.map((o) => (
+          <label
+            key={o.value}
+            className={`flex-1 flex items-center justify-center gap-2 rounded-md border py-3 text-sm ${
+              observation === o.value ? "border-emerald-700 bg-emerald-50 text-emerald-800 font-medium" : "border-neutral-300 bg-white text-neutral-700"
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={observation === o.value}
+              onChange={(e) => setObservation(e.target.checked ? o.value : "")}
+              className="h-5 w-5 accent-emerald-700"
+            />
+            {o.label}
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-neutral-400 mt-1">Nenhuma marcada = GLM.</p>
+    </fieldset>
+  );
+
   return (
     <div className="min-h-screen bg-neutral-50 flex items-center justify-center px-4">
       <div className="max-w-sm w-full text-center">
@@ -323,6 +353,8 @@ export default function CapturarPage() {
               ))}
             </div>
             <p className="text-xs text-neutral-500 mb-3">{flashInfo}</p>
+
+            {companyPicker}
 
             <button
               type="button"
@@ -393,6 +425,7 @@ export default function CapturarPage() {
         ) : (
           <>
             {cameraProblem && <p className="text-sm text-amber-700 mb-4">{cameraProblem}</p>}
+            {companyPicker}
             <button
               type="button"
               disabled={status === "uploading"}
