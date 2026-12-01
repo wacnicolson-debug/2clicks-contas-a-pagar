@@ -207,6 +207,7 @@ export function EditTransactionForm({
             value={categoryName}
             onChange={(e) => setCategoryName(e.target.value)}
             className="w-full border border-neutral-300 rounded-md px-3 py-2 text-sm"
+            required={!isCliente}
           />
           <datalist id="category-suggestions">
             {categoryNames.map((name) => (

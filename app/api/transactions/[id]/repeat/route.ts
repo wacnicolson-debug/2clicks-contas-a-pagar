@@ -43,6 +43,14 @@ export async function POST(
     return NextResponse.json({ error: "Lançamento não encontrado." }, { status: 404 });
   }
 
+  // Regra da casa: despesa não é lançada sem categoria de custo — as cópias herdam a do original.
+  if (original.kind === "PAYABLE" && !original.categoryId) {
+    return NextResponse.json(
+      { error: "Esse lançamento está sem categoria de custo. Preencha, salve e depois repita." },
+      { status: 400 }
+    );
+  }
+
   // Cria todas as N cópias no banco primeiro — isso nunca depende do Google,
   // então não há por que uma falha de sincronização derrubar lançamentos que
   // ainda nem tentaram sincronizar. A sincronização com a planilha vem

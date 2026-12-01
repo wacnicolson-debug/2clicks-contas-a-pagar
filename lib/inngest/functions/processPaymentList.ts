@@ -139,7 +139,11 @@ export const processPaymentList = inngest.createFunction(
           taxId: line.taxId,
         });
 
-        const needsInput = needsOnboardingQuestions(supplier) || supplier.alwaysAskCategory;
+        // despesa não é lançada sem categoria de custo: sem uma salva, pergunta
+        const needsInput =
+          needsOnboardingQuestions(supplier) ||
+          supplier.alwaysAskCategory ||
+          (supplier.kind !== "CLIENTE" && !supplier.defaultCategoryId);
 
         const docPage = await prisma.documentPage.create({
           data: {

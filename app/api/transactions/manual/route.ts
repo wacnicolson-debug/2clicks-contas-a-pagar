@@ -60,6 +60,14 @@ export async function POST(request: NextRequest) {
     categoryId = category.id;
   }
 
+  // Regra da casa: despesa não é lançada sem categoria de custo (receita de cliente não tem).
+  if (body.kind !== "CLIENTE" && !categoryId) {
+    return NextResponse.json(
+      { error: "Informe a categoria de custo — não dá pra lançar sem ela." },
+      { status: 400 }
+    );
+  }
+
   // Grava o perfil aprendido, igual à tela de perguntas — a próxima vez que
   // esse nome aparecer (num documento, extrato ou relação), já vem pronto.
   const updatedSupplier = await prisma.supplier.update({

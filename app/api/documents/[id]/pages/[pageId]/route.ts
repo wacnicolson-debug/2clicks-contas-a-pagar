@@ -38,7 +38,12 @@ export async function GET(
     // Exceção: fornecedor já conhecido, mas a categoria muda nota a nota
     // (ex: mão de obra normal vs hora extra, notas visualmente idênticas) —
     // pergunta a categoria de novo mesmo sem repetir o resto do perfil.
-    needsCategory: !!docPage.supplier?.alwaysAskCategory,
+    // Também pergunta quando é despesa e o fornecedor não tem categoria salva.
+    needsCategory:
+      !!docPage.supplier?.alwaysAskCategory ||
+      (docPage.supplier?.kind === "FORNECEDOR" && !docPage.supplier.defaultCategoryId),
+    missingCategory: docPage.supplier?.kind === "FORNECEDOR" && !docPage.supplier.defaultCategoryId,
+    supplierKind: docPage.supplier?.kind ?? null,
     // Linha de extrato bancário ou de relação de pagamentos: o dinheiro já
     // se moveu na conta, então não faz sentido perguntar "Pago ou a pagar?".
     fromStatement: docPage.document.kind !== "INVOICES",

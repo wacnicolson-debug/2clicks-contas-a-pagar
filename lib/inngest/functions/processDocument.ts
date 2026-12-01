@@ -168,6 +168,8 @@ export const processDocument = inngest.createFunction(
           needsOnboardingQuestions(supplier) ||
           missingDate ||
           supplier.alwaysAskCategory ||
+          // despesa não é lançada sem categoria de custo: sem uma salva, pergunta
+          (supplier.kind !== "CLIENTE" && !supplier.defaultCategoryId) ||
           directionConflict ||
           reviewReasons.length > 0;
 

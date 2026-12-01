@@ -94,6 +94,21 @@ export async function POST(
   // lançamento, deixando o cadastro do fornecedor intocado.
   const directionConflict = !!extraction.directionConflict;
 
+  // Regra da casa: despesa não é lançada sem categoria de custo. Conferido antes de
+  // gravar o perfil do fornecedor. (Página que já tem lançamento é só retomada.)
+  const answeredKind = body.kind ?? docPage.supplier.kind;
+  const answeredCategoryId = categoryId ?? (directionConflict ? null : docPage.supplier.defaultCategoryId);
+  if (
+    answeredKind !== "CLIENTE" &&
+    !answeredCategoryId &&
+    (await prisma.transaction.count({ where: { documentPageId: docPage.id } })) === 0
+  ) {
+    return NextResponse.json(
+      { error: "Informe a categoria de custo — não dá pra lançar sem ela." },
+      { status: 400 }
+    );
+  }
+
   const supplier = directionConflict
     ? docPage.supplier
     : await prisma.supplier.update({
@@ -301,6 +316,8 @@ async function resolveOtherPendingPagesForSupplier(
   });
 
   const kindKey = supplier.kind === "CLIENTE" ? "RECEIVABLE" : "PAYABLE";
+  // Despesa sem categoria salva não é resolvida sozinha — continua pendente.
+  if (kindKey === "PAYABLE" && !supplier.defaultCategoryId) return;
 
   for (const page of otherPendingPages) {
     const extraction = page.rawExtraction as unknown as ExtractedPage;

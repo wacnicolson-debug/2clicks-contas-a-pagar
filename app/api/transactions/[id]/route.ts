@@ -67,6 +67,14 @@ export async function PATCH(
     }
   }
 
+  // Regra da casa: despesa não fica sem categoria de custo (vale também pra lançamento antigo sem ela).
+  if (transaction.kind === "PAYABLE" && !categoryId) {
+    return NextResponse.json(
+      { error: "Informe a categoria de custo — não dá pra salvar sem ela." },
+      { status: 400 }
+    );
+  }
+
   // Beneficiário corrigido: acha o fornecedor com esse nome (ou cria). Só este lançamento muda de fornecedor.
   let supplierId = transaction.supplierId;
   let supplierName = transaction.supplier.name;

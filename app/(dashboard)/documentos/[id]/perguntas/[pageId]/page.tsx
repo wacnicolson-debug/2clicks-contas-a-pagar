@@ -12,6 +12,9 @@ type PageDetail = {
   supplierName: string;
   supplierKnown: boolean;
   needsCategory: boolean;
+  // Fornecedor conhecido, mas sem categoria de custo salva.
+  missingCategory: boolean;
+  supplierKind: Kind | null;
   // Linha de extrato bancário sem nota correspondente — o dinheiro já se
   // moveu na conta, então não faz sentido perguntar "Pago ou a pagar?".
   fromStatement: boolean;
@@ -80,6 +83,8 @@ export default function AnswerPage() {
   // Categoria é pedida na 1ª nota de qualquer fornecedor, e também de novo
   // em fornecedores marcados como "muda de categoria" (ex: hora extra).
   const needsCategoryQuestion = !detail?.supplierKnown || (detail?.needsCategory ?? false);
+  // Obrigatória em toda despesa; receita de cliente não tem categoria de custo.
+  const categoryRequired = (detail?.supplierKnown ? detail.supplierKind : kind) !== "CLIENTE";
 
   // Divisão manual só faz sentido quando a IA leu 1 valor cheio (nada pra
   // dividir se ela já separou as parcelas certinho).
@@ -240,7 +245,9 @@ export default function AnswerPage() {
           <p className="text-sm text-neutral-500">
             {!detail.supplierKnown
               ? "As respostas ficam salvas — da próxima vez, isso é automático."
-              : detail.needsCategory
+              : detail.missingCategory
+                ? "Esse fornecedor ainda não tem categoria de custo — informe pra poder lançar."
+                : detail.needsCategory
                 ? "Esse fornecedor muda de categoria nota a nota — confirme qual é desta vez."
                 : "Já sabemos como lançar esse fornecedor — a nota só não trouxe vencimento visível."}
           </p>
@@ -435,6 +442,7 @@ export default function AnswerPage() {
               value={categoryName}
               onChange={(e) => setCategoryName(e.target.value)}
               className="w-full border border-neutral-300 rounded-md px-3 py-2 text-sm"
+              required={categoryRequired}
             />
             <datalist id="category-suggestions">
               {existingCategories.map((name) => (

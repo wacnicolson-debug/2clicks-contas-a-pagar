@@ -213,6 +213,11 @@ export default function ManualTransactionPage() {
                 <option key={name} value={name} />
               ))}
             </datalist>
+            {kind === "FORNECEDOR" && (
+              <p className="text-xs text-neutral-400 mt-1">
+                Obrigatória. Só pode ficar em branco se o fornecedor já tiver uma categoria salva.
+              </p>
+            )}
           </div>
 
           <div>
