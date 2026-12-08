@@ -17,6 +17,7 @@ import {
   validDay,
 } from "./dayBlockLayout";
 import { blankDayRow, rebuildDayBlock } from "./syncTransaction";
+import { ensureWeekTotalColumn } from "./weekTotals";
 import { deleteTransactionEverywhere } from "@/lib/transactions/deleteTransaction";
 
 const ROWS_PER_DAY = 30;
@@ -545,6 +546,13 @@ export async function processSheetDeletions(
             );
           } catch (err) {
             console.error(`Falha ao criar a coluna CONCILIADO (planilha ${companySheet.year}):`, err);
+          }
+        }
+        if (!usedCache) {
+          try {
+            await ensureWeekTotalColumn(sheets, spreadsheetId, headerByTab);
+          } catch (err) {
+            console.error(`Falha ao criar a coluna TOTAL DA SEMANA (planilha ${companySheet.year}):`, err);
           }
         }
         if (withColumn.length === 0) continue;
