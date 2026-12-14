@@ -35,3 +35,12 @@ export async function downloadDocumentFile(storagePath: string): Promise<Buffer>
   const arrayBuffer = await data.arrayBuffer();
   return Buffer.from(arrayBuffer);
 }
+
+/** Apaga arquivos do bucket de documentos; devolve quantos foram removidos. */
+export async function removeDocumentFiles(storagePaths: string[]): Promise<number> {
+  if (storagePaths.length === 0) return 0;
+  const supabase = getClient();
+  const { data, error } = await supabase.storage.from(BUCKET).remove(storagePaths);
+  if (error) throw error;
+  return data?.length ?? 0;
+}
