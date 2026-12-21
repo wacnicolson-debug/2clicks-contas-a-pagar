@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { UPLOAD_OBSERVATIONS } from "@/lib/utils/uploadObservation";
+import { sendUpload } from "@/lib/utils/sendUpload";
 
 type Status = "idle" | "camera" | "uploading" | "error";
 type FlashMode = "auto" | "on" | "off";
@@ -74,45 +75,24 @@ export default function CapturarPage() {
     setStatus("uploading");
     setError(null);
 
-    const formData = new FormData();
-    formData.append("file", file);
-    if (observation) formData.append("observation", observation);
-
-    try {
-      const res = await fetch("/api/documents/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setStatus("error");
-        setError(body.error ?? "Falha ao enviar a foto.");
-        return;
-      }
-      router.push(`/documentos/${body.documentId}`);
-    } catch {
+    const result = await sendUpload("/api/documents/upload", file, observation ? { observation } : {});
+    if (!result.ok) {
       setStatus("error");
-      setError("Falha ao enviar a foto.");
+      setError(result.error);
+      return;
     }
+    router.push(`/documentos/${result.documentId}`);
   }
 
   async function sendInBackground(file: File) {
     const id = ++shotId.current;
     setShots((prev) => [...prev, { id, status: "uploading" }]);
-    const formData = new FormData();
-    formData.append("file", file);
-    if (observation) formData.append("observation", observation);
-    try {
-      const res = await fetch("/api/documents/upload", { method: "POST", body: formData });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setShots((prev) => prev.map((x) => (x.id === id ? { ...x, status: "error", error: body.error ?? "Falha ao enviar." } : x)));
-        return;
-      }
-      setShots((prev) => prev.map((x) => (x.id === id ? { ...x, status: "done", documentId: body.documentId } : x)));
-    } catch {
-      setShots((prev) => prev.map((x) => (x.id === id ? { ...x, status: "error", error: "Falha ao enviar." } : x)));
+    const result = await sendUpload("/api/documents/upload", file, observation ? { observation } : {});
+    if (!result.ok) {
+      setShots((prev) => prev.map((x) => (x.id === id ? { ...x, status: "error", error: result.error } : x)));
+      return;
     }
+    setShots((prev) => prev.map((x) => (x.id === id ? { ...x, status: "done", documentId: result.documentId } : x)));
   }
 
   function finish() {

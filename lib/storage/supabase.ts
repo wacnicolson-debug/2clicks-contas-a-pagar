@@ -28,6 +28,21 @@ export async function uploadDocumentFile(params: {
   if (error) throw error;
 }
 
+// Endereço de envio direto: o navegador manda o arquivo pro Storage sem passar pelo servidor do app
+// (a Vercel recusa corpo de requisição acima de ~4,5 MB, o que barrava PDFs maiores).
+export async function createDocumentUploadUrl(storagePath: string): Promise<string> {
+  const supabase = getClient();
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUploadUrl(storagePath);
+  if (error) throw error;
+  return data.signedUrl;
+}
+
+export async function deleteDocumentFile(storagePath: string): Promise<void> {
+  const supabase = getClient();
+  const { error } = await supabase.storage.from(BUCKET).remove([storagePath]);
+  if (error) throw error;
+}
+
 export async function downloadDocumentFile(storagePath: string): Promise<Buffer> {
   const supabase = getClient();
   const { data, error } = await supabase.storage.from(BUCKET).download(storagePath);

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { filesFromClipboard } from "@/lib/utils/clipboardFiles";
+import { sendUpload } from "@/lib/utils/sendUpload";
 
 type FileStatus = "pending" | "uploading" | "done" | "error";
 
@@ -55,27 +56,12 @@ export default function StatementUploadPage() {
     for (let i = 0; i < entries.length; i++) {
       updateEntry(i, { status: "uploading" });
 
-      const formData = new FormData();
-      formData.append("file", entries[i].file);
-
-      try {
-        const res = await fetch("/api/statements/upload", {
-          method: "POST",
-          body: formData,
-        });
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
-          updateEntry(i, {
-            status: "error",
-            error: body.error ?? "Falha ao enviar.",
-            duplicateDocumentId: body.duplicateDocumentId,
-          });
-          continue;
-        }
-        updateEntry(i, { status: "done" });
-      } catch {
-        updateEntry(i, { status: "error", error: "Falha ao enviar." });
+      const result = await sendUpload("/api/statements/upload", entries[i].file);
+      if (!result.ok) {
+        updateEntry(i, { status: "error", error: result.error, duplicateDocumentId: result.duplicateDocumentId });
+        continue;
       }
+      updateEntry(i, { status: "done" });
     }
 
     // Tira da lista o que já foi enviado com sucesso — a tela fica pronta
