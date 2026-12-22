@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getSession } from "@/lib/auth/session";
 import { idsMarkedPaidInSheet } from "@/lib/dashboard/sheetPaid";
 import { prisma } from "@/lib/db/prisma";
+import { budgetSheetsOf } from "@/lib/sheets/budgetSheets";
 import { isGoogleTokenValid } from "@/lib/sheets/client";
 import { LogoutButton } from "./logout-button";
 import { AutoRefresh } from "@/app/_components/AutoRefresh";
@@ -180,6 +181,17 @@ export default async function DashboardPage({
                 className="text-emerald-700 underline"
               >
                 Compras e Estoque {sheet.year} ↗
+              </a>
+            ))}
+            {budgetSheetsOf(company.id).map((sheet) => (
+              <a
+                key={sheet.spreadsheetId}
+                href={`https://docs.google.com/spreadsheets/d/${sheet.spreadsheetId}`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-emerald-700 underline"
+              >
+                Orçamento {sheet.year} ↗
               </a>
             ))}
           </div>
