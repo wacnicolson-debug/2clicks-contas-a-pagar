@@ -2,8 +2,8 @@
 // semana -> segunda). Só vale pra contas a pagar.
 //
 // Feriados: nacionais fixos, Carnaval (segunda e terça), Sexta-feira Santa e
-// Corpus Christi (dias sem expediente bancário) e 31/12 (também sem expediente
-// bancário). Feriado estadual/municipal NÃO está aqui — corrige-se em Editar.
+// Corpus Christi (dias sem expediente bancário). 31/12 é dia bancário (pedido do
+// usuário). Feriado estadual/municipal NÃO está aqui — corrige-se em Editar.
 
 const FIXED_HOLIDAYS: Record<string, string> = {
   "01-01": "Confraternização Universal",
@@ -15,7 +15,6 @@ const FIXED_HOLIDAYS: Record<string, string> = {
   "11-15": "Proclamação da República",
   "11-20": "Consciência Negra",
   "12-25": "Natal",
-  "12-31": "sem expediente bancário",
 };
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -69,7 +68,7 @@ function reasonIfNonBusiness(iso: string): string | null {
   const date = new Date(`${iso}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return null;
   const holiday = brazilianHolidays(Number(match[1])).get(iso);
-  if (holiday) return holiday === "sem expediente bancário" ? holiday : `feriado: ${holiday}`;
+  if (holiday) return `feriado: ${holiday}`;
   if (date.getUTCDay() === 0) return "domingo";
   if (date.getUTCDay() === 6) return "sábado";
   return null;
